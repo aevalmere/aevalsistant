@@ -16,8 +16,15 @@ namespace Aevalsistant
         // Nothing here plays a sound or puts the PC to sleep.
         static void PlatformChecks()
         {
-            ChimeChecks("done.wav", NoteE6, NoteB5);
-            ChimeChecks("needs-you.wav", NoteB5, NoteE6);
+            ChimeChecks("done.wav", 0.8, NoteE6, NoteB5);
+            ChimeChecks("needs-you.wav", 0.8, NoteB5, NoteE6);
+            // The other styles use other notes and timings; they get every check but the notes.
+            for (int style = 1; style < Sound.Styles.Length; style++)
+                foreach (var kind in new[] { ToastKind.Done, ToastKind.NeedsYou })
+                    ChimeChecks(Sound.ResourceName(kind, style), 1.4, 0, 0);
+            Check(Sound.ResourceName(ToastKind.Done, 0) == "done.wav" && Sound.ResourceName(ToastKind.NeedsYou, 2) == "bell-needs-you.wav"
+                && Sound.ResourceName(ToastKind.Done, 99) == "done.wav", "sound: each style names its own pair, and an unknown style falls back to the first");
+            VolumeChecks();
 
             bool hasLid = false, lidThrew = false;
             try { hasLid = LidAction.HasLid(); }
@@ -39,7 +46,7 @@ namespace Aevalsistant
         // The chimes come from tools/make-sounds.py. Nobody can listen to them in a test, so this
         // measures what listening would judge: format, length, level, a click-free start and end,
         // a soft attack, and the right two notes in the right order.
-        static void ChimeChecks(string name, double first, double second)
+        static void ChimeChecks(string name, double maxSeconds, double first, double second)
         {
             byte[] file;
             using (var s = typeof(Sound).Assembly.GetManifestResourceStream(name))
@@ -54,7 +61,7 @@ namespace Aevalsistant
             if (pcm == null || pcm.Length < WavRate / 4) return;
 
             double seconds = pcm.Length / (double)WavRate;
-            Check(seconds < 0.8, name + ": shorter than 0.8 s");
+            Check(seconds < maxSeconds, name + ": shorter than " + maxSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture) + " s");
 
             int peak = 0; long sum = 0;
             foreach (short v in pcm) { peak = Math.Max(peak, Math.Abs((int)v)); sum += v; }
@@ -66,6 +73,12 @@ namespace Aevalsistant
             double rise = WavRms(pcm, 0, 0.003), body = WavRms(pcm, 0.003, 0.010);
             Check(rise < body, name + ": soft attack (first 3 ms quieter than 3 to 10 ms)");
 
+            if (first == 0)
+            {
+                Console.WriteLine(FormattableString.Invariant($"sound {name}: {file.Length} bytes, {seconds:0.000} s, peak {peakDb:0.00} dBFS"));
+                return;
+            }
+
             // The second note starts 120 ms in. The first window has only the first note; in the
             // second, the first note is still ringing but the new one is louder.
             double heard1 = LoudestNote(pcm, 0.010, 0.110), heard2 = LoudestNote(pcm, 0.130, 0.230);
@@ -76,6 +89,33 @@ namespace Aevalsistant
 
             Console.WriteLine(FormattableString.Invariant(
                 $"sound {name}: {file.Length} bytes, {seconds:0.000} s, peak {peakDb:0.00} dBFS, rms 0-3 ms {Db(rise):0.0} dBFS, 3-10 ms {Db(body):0.0} dBFS, notes {heard1:0} Hz then {heard2:0} Hz"));
+        }
+
+        // The volume setting rescales the samples, so check the level it gives and that the
+        // loudest step cannot clip.
+        static void VolumeChecks()
+        {
+            byte[] file;
+            using (var s = typeof(Sound).Assembly.GetManifestResourceStream("done.wav"))
+            {
+                if (s == null) return;
+                file = new byte[s.Length];
+                s.Read(file, 0, file.Length);
+            }
+            short[] plain = ReadWav(file, out _);
+            short[] same = ReadWav(Sound.Scaled(file, 0), out _), quiet = ReadWav(Sound.Scaled(file, -12), out _);
+            short[] max = ReadWav(Sound.Scaled(file, 11), out _), over = ReadWav(Sound.Scaled(file, 40), out _);
+            Check(same != null && quiet != null && max != null && over != null && quiet.Length == plain.Length,
+                "volume: a rescaled chime is still a WAV of the same length");
+            if (same == null || quiet == null || max == null || over == null) return;
+            Func<short[], int> peak = p => { int m = 0; foreach (short v in p) m = Math.Max(m, Math.Abs((int)v)); return m; };
+            bool identical = true;
+            for (int i = 0; i < plain.Length; i++) identical &= plain[i] == same[i];
+            Check(identical, "volume: Normal plays the file as it is");
+            Check(Math.Abs(20 * Math.Log10(peak(quiet) / (double)peak(plain)) + 12) < 0.1, "volume: Quiet is 12 dB down");
+            Check(peak(max) > peak(plain) * 3 && peak(max) < 32767, "volume: Max is louder and stays under full scale");
+            Check(peak(over) == 32767 || peak(over) == 32768, "volume: a gain past full scale is held there, not wrapped");
+            Check(file.Length == Sound.Scaled(file, 6).Length && ReadWav(file, out _)[100] == plain[100], "volume: the embedded bytes are left alone");
         }
 
         static double Db(double rms) => 20 * Math.Log10(Math.Max(rms, 1e-9) / 32768.0);

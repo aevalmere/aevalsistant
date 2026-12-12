@@ -38,6 +38,8 @@ namespace Aevalsistant
                 w.AddChoice("Remind every", new[] { "2 min", "5 min", "10 min" }, 1, i => { }, remind);
                 w.AddToggle("Only when I'm not looking at the agent", "No card when the agent's window is already in front.", false, v => { });
                 var sound = w.AddToggle("Play a sound", null, true, v => { });
+                w.AddChoice("Sound", Sound.Styles, 0, i => { }, sound);
+                w.AddChoice("Volume", Sound.Volumes, 2, i => { }, sound);
                 w.AddButton("Play", () => { }, sound);
                 w.AddToggle("Expand the card on hover to show the whole message", null, true, v => { });
                 w.AddToggle("Alt+Tab jumps to the agent while the card is up", null, true, v => { });

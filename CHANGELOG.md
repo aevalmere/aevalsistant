@@ -5,6 +5,16 @@ Each release's section here becomes its notes on the
 [semantic versioning](https://semver.org): the patch number for fixes, the minor number for new
 features, the major number for changes that need you to do something.
 
+## [1.6.0] - 2026-12-12
+
+### New
+
+- Five chime styles to pick from under "Play a sound": Glass (the one so far), Marimba, Bell, Harp
+  and Blip. Each has its own "finished" and "needs you" sound.
+- A volume setting for the chime, from Quiet to Max. Normal is the level it had before; Loud and
+  Max are louder than that. Picking a style or a volume plays it.
+- Both are in the Windows app only for now.
+
 ## [1.5.0] - 2026-11-21
 
 ### New

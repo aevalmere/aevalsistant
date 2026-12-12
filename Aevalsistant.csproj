@@ -10,7 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PlatformTarget>x64</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <Product>Aevalsistant</Product>
     <Description>Keeps the PC awake while AI coding agents work and tells you when one finishes or needs you.</Description>
     <Authors>aevalmere</Authors>
@@ -24,8 +24,7 @@
     <Compile Include="src\**\*.cs" />
     <Compile Remove="tests\**" />
     <EmbeddedResource Include="assets\avatar.png" LogicalName="avatar.png" />
-    <EmbeddedResource Include="assets\sounds\done.wav" LogicalName="done.wav" />
-    <EmbeddedResource Include="assets\sounds\needs-you.wav" LogicalName="needs-you.wav" />
+    <EmbeddedResource Include="assets\sounds\*.wav" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />

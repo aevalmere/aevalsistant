@@ -271,13 +271,13 @@ namespace Aevalsistant
                     if (req.Detail.Length == 0) req.Detail = "Ready for your next prompt.";
                     req.WantsSnippet = false;
                     if (!pending.Contains(req)) return;
-                    if (settings.Sound) Sound.Play(req.Kind);
+                    if (settings.Sound) Sound.Play(req.Kind, settings);
                     ShowTop();
                 };
                 t.Start();
                 return;
             }
-            if (settings.Sound) Sound.Play(req.Kind);
+            if (settings.Sound) Sound.Play(req.Kind, settings);
             ShowTop();
         }
 
@@ -520,7 +520,7 @@ namespace Aevalsistant
                 Kind = ToastKind.Info, Title = PowerTitle(req.Action), Detail = label + " asked for it. Click this card to cancel.",
             };
             pending.Add(powerCard);
-            if (settings.Sound) Sound.Play(ToastKind.NeedsYou);
+            if (settings.Sound) Sound.Play(ToastKind.NeedsYou, settings);
             ShowTop();
         }
 
@@ -913,7 +913,7 @@ namespace Aevalsistant
             };
             if (req.SessionId != null) pending.RemoveAll(p => p.SessionId == req.SessionId);
             pending.Add(req);
-            if (settings.Sound) Sound.Play(req.Kind);
+            if (settings.Sound) Sound.Play(req.Kind, settings);
             ShowTop();
         }
 
@@ -987,8 +987,13 @@ namespace Aevalsistant
                 settings.NotifyAway, v => { settings.NotifyAway = v; Save(); });
             var sound = w.AddToggle("Play a sound", "A soft chime with each card. Quiet during presentations and full-screen games.",
                 settings.Sound, v => { settings.Sound = v; Save(); });
-            w.AddButton("Finished", () => Sound.Play(ToastKind.Done), sound);
-            w.AddButton("Needs you", () => Sound.Play(ToastKind.NeedsYou), sound);
+            // Picking a style or a volume plays it, so the choice can be made by ear.
+            w.AddChoice("Sound", Sound.Styles, settings.SoundStyle,
+                i => { settings.SoundStyle = i; Save(); Sound.Play(ToastKind.Done, settings); }, sound);
+            w.AddChoice("Volume", Sound.Volumes, settings.Volume,
+                i => { settings.Volume = i; Save(); Sound.Play(ToastKind.Done, settings); }, sound);
+            w.AddButton("Finished", () => Sound.Play(ToastKind.Done, settings), sound);
+            w.AddButton("Needs you", () => Sound.Play(ToastKind.NeedsYou, settings), sound);
             w.AddToggle("Expand the card on hover to show the whole message", null,
                 settings.ExpandOnHover, v => { settings.ExpandOnHover = v; toast.ExpandOnHover = v; Save(); });
             w.AddToggle("Alt+Tab jumps to the agent while the card is up", null, settings.AltTab, v => { settings.AltTab = v; Save(); });

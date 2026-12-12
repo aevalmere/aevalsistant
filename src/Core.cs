@@ -566,6 +566,8 @@ namespace Aevalsistant
         public bool NotifyNeedsYou = true;
         public bool NotifyBackgroundNeedsYou = true;
         public bool Sound = true;
+        public int SoundStyle;            // which pair of chimes; index into Sound.Styles
+        public int Volume = 2;            // 0 quiet to 4 max; 2 plays the files as they are
         public bool ExpandOnHover = true;
         public bool AltTab = true;
         public int CardTime = 1;          // 0 short, 1 normal, 2 long
@@ -628,6 +630,8 @@ namespace Aevalsistant
                     case "notifyNeedsYou": s.NotifyNeedsYou = b; break;
                     case "notifyBackgroundNeedsYou": s.NotifyBackgroundNeedsYou = b; break;
                     case "sound": s.Sound = b; break;
+                    case "soundStyle": if (int.TryParse(v, out int ss) && ss >= 0 && ss <= 4) s.SoundStyle = ss; break;
+                    case "volume": if (int.TryParse(v, out int vol) && vol >= 0 && vol <= 4) s.Volume = vol; break;
                     case "expand": s.ExpandOnHover = b; break;
                     case "altTab": s.AltTab = b; break;
                     case "cardTime": if (int.TryParse(v, out int t) && t >= 0 && t <= 2) s.CardTime = t; break;
@@ -659,7 +663,8 @@ namespace Aevalsistant
                 "welcomed=" + B(Welcomed), "chats=" + B(Chats), "autoUpdate=" + B(AutoUpdate), "lastVersion=" + LastVersion,
                 "notifyDone=" + B(NotifyDone), "notifyBackgroundDone=" + B(NotifyBackgroundDone),
                 "notifyNeedsYou=" + B(NotifyNeedsYou), "notifyBackgroundNeedsYou=" + B(NotifyBackgroundNeedsYou),
-                "sound=" + B(Sound), "expand=" + B(ExpandOnHover), "altTab=" + B(AltTab),
+                "sound=" + B(Sound), "soundStyle=" + SoundStyle.ToString(CultureInfo.InvariantCulture),
+                "volume=" + Volume.ToString(CultureInfo.InvariantCulture), "expand=" + B(ExpandOnHover), "altTab=" + B(AltTab),
                 "cardTime=" + CardTime.ToString(CultureInfo.InvariantCulture), "children=" + B(ShowChildren),
                 "watchApps=" + WatchedApp.FormatList(WatchApps), "watchAppsOn=" + B(WatchAppsOn), "notifyAway=" + B(NotifyAway),
                 "minTurn=" + MinTurn.ToString(CultureInfo.InvariantCulture), "remind=" + B(Remind),

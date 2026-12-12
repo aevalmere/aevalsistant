@@ -1,7 +1,7 @@
 # How Aevalsistant works
 
 For anyone changing the code. The [README](../README.md) covers what the app does from the user's
-side; this covers how. The exe is about 170 KB with no dependencies, and the built-in updater reads
+side; this covers how. The exe is about 600 KB with no dependencies, and the built-in updater reads
 releases of `aevalmere/aevalsistant`.
 
 ## What it is
@@ -130,9 +130,12 @@ input" command, with no start signal), and Cline (its hook format could not be c
   chosen minimum (`ToastRequest.TurnSeconds`, set on Stop and idle). "Only when I'm not looking"
   is checked in `TrayApp.Enqueue` against the foreground window. `SessionBook.Reminders` returns a
   "still needs you" card per blocked session once per interval, timed from `BlockedSince`.
-- **Sound.** `src/Sound.cs` plays one of two embedded WAVs when a card appears, skipped when
-  Windows reports presentation mode or a full-screen app. `tools/make-sounds.py` synthesizes them,
-  so they carry no license of their own.
+- **Sound.** `src/Sound.cs` plays an embedded WAV when a card appears, skipped when Windows
+  reports presentation mode or a full-screen app. `Settings.SoundStyle` picks one of five pairs
+  ("finished" and "needs you"), and `Settings.Volume` picks a gain from -12 to +11 dB that
+  `Sound.Scaled` applies to the samples before they are played, because `PlaySound` has no volume
+  of its own. `tools/make-sounds.py` synthesizes every file, so they carry no license of their
+  own. The Mac app still has the first pair only, at one level.
 - **Updates.** `src/Updater.cs` reads `api.github.com/repos/aevalmere/aevalsistant/releases/latest`
   two minutes after start and every six hours. It downloads the `Aevalsistant.exe` asset and checks
   it against the asset's SHA-256 `digest`, which GitHub computes on upload; a release without one is

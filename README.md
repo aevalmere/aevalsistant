@@ -126,7 +126,7 @@ only appear while it is on. The Mac app starts with keep-awake fully on and the 
 | &nbsp;&nbsp;Also when a background agent needs you | On | On | |
 | &nbsp;&nbsp;Remind me while an agent still needs you | Off | Off | Shows the card again every 2, 5, or 10 minutes until you answer |
 | Only when I'm not looking at the agent | Off | Off | No card when the agent's window (on a Mac, its app) is already in front |
-| Play a sound | On | Off | A soft chime with each card; buttons under it play each one |
+| Play a sound | On | Off | A soft chime with each card; buttons under it play each one. On Windows, pick one of five styles and a volume |
 | Expand the card on hover | On | On | Shows the whole message |
 | Alt+Tab (Option-Tab) jumps to the agent while the card is up | On | On | |
 | Card stays up | Normal | Normal | Short, Normal, or Long |

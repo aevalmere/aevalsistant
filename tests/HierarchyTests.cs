@@ -65,13 +65,13 @@ namespace Aevalsistant
             Check(Math.Abs(new Settings { CardTime = 0 }.Seconds(ToastKind.Done) - 4.8) < 0.01 && new Settings().Seconds(ToastKind.NeedsYou) == 10, "settings: card time scales the defaults");
 
             string path = Path.Combine(Path.GetTempPath(), "aeval-settings-test.ini");
-            var saved = new Settings { KeepAwake = false, Sound = false, CardTime = 2, ShowChildren = false, NotifyBackgroundDone = true };
+            var saved = new Settings { KeepAwake = false, Sound = false, SoundStyle = 3, Volume = 4, CardTime = 2, ShowChildren = false, NotifyBackgroundDone = true };
             saved.AgentsOff.Add("cursor");
             saved.AgentsOff.Add("codex");
             saved.Save(path);
             var loaded = Settings.Load(path);
             File.Delete(path);
-            Check(!loaded.KeepAwake && !loaded.Sound && loaded.CardTime == 2 && !loaded.ShowChildren && loaded.NotifyBackgroundDone
+            Check(!loaded.KeepAwake && !loaded.Sound && loaded.SoundStyle == 3 && loaded.Volume == 4 && loaded.CardTime == 2 && !loaded.ShowChildren && loaded.NotifyBackgroundDone
                 && loaded.AgentsOff.SetEquals(new[] { "codex", "cursor" }) && loaded.NotifyNeedsYou && loaded.ExpandOnHover, "settings: new options survive a save and load");
 
             var env = HookEvent.FromEnvelope("{\"t\":1,\"agent\":\"claude\",\"event\":\"\",\"pwd\":\"\",\"host\":\"\",\"hwnd\":0,\"pid\":200,\"pidStart\":5,\"outer\":100,\"outerStart\":4,\"raw\":"
